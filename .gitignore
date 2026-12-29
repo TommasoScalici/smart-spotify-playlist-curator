@@ -10,9 +10,10 @@ service-account.json
 .env.local
 .env.*.local
 
-# Build
+# Build & Coverage
 dist/
 build/
+coverage/
 
 # Logs
 npm-debug.log*
@@ -36,8 +37,3 @@ Thumbs.db
 
 # TypeScript Build Info
 *.tsbuildinfo
-
-# Generated JS in source (keep config files)
-functions/src/**/*.js
-scripts/src/**/*.js
-shared/src/**/*.js

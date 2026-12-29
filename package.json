@@ -1,58 +1,43 @@
 {
   "name": "smart-spotify-playlist-curator",
-  "version": "1.17.0",
-  "description": "A powerful automation system that curates Spotify playlists using Google Gemini 3.8 Flash for intelligent song recommendations and Firebase Cloud Functions for serverless orchestration.",
+  "version": "2.0.0",
+  "description": "Personal Sonic Console for curating Spotify playlists using Google Gemini AI and Firebase Cloud Functions Gen 2.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "workspaces": [
-    "shared",
-    "web-app",
-    "functions",
-    "scripts"
+    "packages/*",
+    "apps/*"
   ],
-  "main": "index.js",
   "scripts": {
-    "build": "npm run build --workspaces --if-present",
-    "dev": "npm run dev --workspace=web-app",
-    "deploy-firebase": "tsx scripts/src/admin/build.ts && firebase deploy",
-    "dry-run-release": "semantic-release",
-    "fix": "npm run type-check && npm run lint:fix && npm run format",
-    "lint": "npm run lint --workspaces --if-present",
-    "lint:fix": "npm run lint --workspaces --if-present -- --fix",
+    "dev": "npm run dev --workspace=@smart-spotify-curator/web",
+    "build": "npm run build --workspace=@smart-spotify-curator/shared && npm run build --workspace=@smart-spotify-curator/functions && npm run build --workspace=@smart-spotify-curator/web",
+    "deploy-firebase": "npm run build && firebase deploy",
+    "type-check": "npm run build --workspace=@smart-spotify-curator/shared && tsc -b",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
-    "prepare": "husky",
-    "type-check": "npm run build --workspace=shared && tsc -b",
-    "test": "npm run test --workspaces --if-present"
+    "test": "vitest run",
+    "fix": "npm run type-check && npm run lint:fix && npm run format",
+    "prepare": "husky"
   },
   "lint-staged": {
-    "**/*.{js,ts,tsx,json,md}": [
+    "**/*.{js,mjs,ts,tsx,json,md,css}": [
       "prettier --write"
     ],
-    "web-app/**/*.{ts,tsx}": [
-      "npm run lint --prefix web-app"
-    ],
-    "functions/**/*.{ts,js}": [
-      "npm run lint --prefix functions --"
-    ],
-    "scripts/**/*.{ts,js}": [
-      "npm run lint --prefix scripts --"
+    "**/*.{ts,tsx,js,mjs}": [
+      "eslint --fix"
     ]
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/TommasoScalici/smart-spotify-playlist-curator.git"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
-  "bugs": {
-    "url": "https://github.com/TommasoScalici/smart-spotify-playlist-curator/issues"
-  },
-  "homepage": "https://github.com/TommasoScalici/smart-spotify-playlist-curator#readme",
+  "license": "MIT",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@semantic-release/changelog": "^6.0.3",
-    "@semantic-release/exec": "^7.1.0",
-    "@semantic-release/git": "^10.0.1",
     "@types/node": "^25.9.8",
     "eslint": "^10.11.0",
     "eslint-config-prettier": "^10.1.8",
@@ -64,15 +49,12 @@
     "jsdom": "^30.1.0",
     "lint-staged": "^17.5.1",
     "prettier": "^3.9.8",
-    "semantic-release": "^25.0.9",
-    "tsx": "^4.23.13",
+    "prettier-plugin-tailwindcss": "^0.8.1",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.70.0",
     "vitest": "^4.1.11"
   },
   "overrides": {
-    "fast-xml-parser": "5.10.1",
-    "@grpc/grpc-js": "^1.14.6",
     "eslint-plugin-react-hooks": {
       "eslint": "^10.11.0"
     }
