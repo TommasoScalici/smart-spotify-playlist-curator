@@ -14,7 +14,7 @@ mkdirSync(distDir, { recursive: true });
 await esbuild.build({
   bundle: true,
   entryPoints: [join(__dirname, 'src', 'index.ts')],
-  external: ['firebase-admin', 'firebase-functions'],
+  external: ['firebase-admin', 'firebase-admin/*', 'firebase-functions', 'firebase-functions/*'],
   format: 'esm',
   logLevel: 'info',
   outfile: join(distDir, 'index.mjs'),
