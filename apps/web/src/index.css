@@ -99,12 +99,14 @@
 
   html {
     font-family: var(--font-sans);
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   body {
     @apply bg-background text-foreground selection:bg-primary/25 selection:text-foreground;
+    overflow-x: clip;
   }
 }
 

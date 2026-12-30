@@ -412,7 +412,7 @@ export function CurationStudioTab({ playlist }: CurationStudioTabProps) {
               {...register('settings.vibePrompt')}
             />
             {showPromptPreview && (
-              <pre className="border-border bg-surface text-muted-foreground rounded-lg border p-3 font-mono text-xs whitespace-pre-wrap">
+              <pre className="border-border bg-surface text-muted-foreground max-w-full overflow-x-auto rounded-lg border p-3 font-mono text-xs break-words whitespace-pre-wrap">
                 {livePromptPreview}
               </pre>
             )}

@@ -4,6 +4,7 @@ import {
   Disc3,
   ExternalLink,
   History,
+  LayoutGrid,
   LogOut,
   Moon,
   Plus,
@@ -128,6 +129,10 @@ export function CommandPalette() {
 
         <CommandSeparator />
         <CommandGroup heading="Console Actions">
+          <CommandItem onSelect={() => runAndClose(() => navigate('/'))}>
+            <LayoutGrid className="text-muted-foreground h-4 w-4" />
+            <span>Global Dashboard</span>
+          </CommandItem>
           <CommandItem onSelect={() => runAndClose(openAddPlaylist)}>
             <Plus className="text-primary h-4 w-4" />
             <span>Add Playlist from Spotify</span>

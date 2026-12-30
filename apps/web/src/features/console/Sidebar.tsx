@@ -2,6 +2,7 @@ import { getPlaylistDocId, SCHEMA_VERSION } from '@smart-spotify-curator/shared'
 import {
   AudioWaveform,
   Disc3,
+  LayoutGrid,
   LogOut,
   Moon,
   PanelLeftClose,
@@ -10,7 +11,7 @@ import {
   Search,
   Sun
 } from 'lucide-react';
-import { NavLink } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 
 import { useTheme } from '@/app/ThemeProvider';
 import { Badge } from '@/design/ui/badge';
@@ -25,12 +26,14 @@ import { cn, decodeHtmlEntities } from '@/lib/utils';
 
 interface SidebarProps {
   collapsed?: boolean;
+  fullWidth?: boolean;
   onNavigate?: () => void;
   showCollapseToggle?: boolean;
 }
 
 export function Sidebar({
   collapsed = false,
+  fullWidth = false,
   onNavigate,
   showCollapseToggle = true
 }: SidebarProps) {
@@ -45,7 +48,7 @@ export function Sidebar({
     <aside
       className={cn(
         'border-border bg-surface flex h-full flex-col border-r transition-[width] duration-200',
-        collapsed ? 'w-[72px]' : 'w-68'
+        fullWidth ? 'w-full border-r-0' : collapsed ? 'w-[72px]' : 'w-68'
       )}
     >
       {/* Brand header */}
@@ -56,7 +59,7 @@ export function Sidebar({
         )}
       >
         {!collapsed && (
-          <div className="flex items-center gap-2.5 overflow-hidden">
+          <Link className="flex items-center gap-2.5 overflow-hidden" onClick={onNavigate} to="/">
             <div className="bg-primary/15 text-primary ring-primary/25 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ring-1">
               <AudioWaveform className="h-4 w-4" />
             </div>
@@ -70,7 +73,7 @@ export function Sidebar({
                 </Badge>
               </div>
             </div>
-          </div>
+          </Link>
         )}
 
         {showCollapseToggle && (
@@ -128,6 +131,50 @@ export function Sidebar({
               ⌘K
             </kbd>
           </Button>
+        )}
+      </div>
+
+      {/* Dashboard NavLink */}
+      <div className="px-2 pb-1">
+        {collapsed ? (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <NavLink
+                aria-label="Dashboard"
+                className={({ isActive }) =>
+                  cn(
+                    'flex items-center justify-center rounded-lg p-2 text-sm transition-colors',
+                    isActive
+                      ? 'bg-accent text-foreground ring-border shadow-2xs ring-1'
+                      : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground'
+                  )
+                }
+                end
+                onClick={onNavigate}
+                to="/"
+              >
+                <LayoutGrid className="h-4 w-4" />
+              </NavLink>
+            </TooltipTrigger>
+            <TooltipContent side="right">Dashboard</TooltipContent>
+          </Tooltip>
+        ) : (
+          <NavLink
+            className={({ isActive }) =>
+              cn(
+                'flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors',
+                isActive
+                  ? 'bg-accent text-foreground ring-border shadow-2xs ring-1'
+                  : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground'
+              )
+            }
+            end
+            onClick={onNavigate}
+            to="/"
+          >
+            <LayoutGrid className="h-4 w-4 shrink-0" />
+            <span>Dashboard</span>
+          </NavLink>
         )}
       </div>
 

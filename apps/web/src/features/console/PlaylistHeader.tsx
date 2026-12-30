@@ -64,22 +64,22 @@ export function PlaylistHeader({ playlist }: PlaylistHeaderProps) {
         style={{ background: radialGradient }}
       />
 
-      <div className="relative mx-auto flex max-w-6xl flex-col gap-5 px-6 py-6 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex min-w-0 items-center gap-4 sm:gap-5">
+      <div className="relative mx-auto flex max-w-6xl flex-col gap-4 px-4 py-5 sm:flex-row sm:items-end sm:justify-between sm:gap-5 sm:px-6 sm:py-6">
+        <div className="flex min-w-0 items-center gap-3.5 sm:gap-5">
           {playlist.imageUrl ? (
             <img
               alt={title}
-              className="ring-border/70 h-20 w-20 shrink-0 rounded-xl object-cover shadow-lg ring-1 sm:h-24 sm:w-24"
+              className="ring-border/70 h-16 w-16 shrink-0 rounded-xl object-cover shadow-lg ring-1 sm:h-24 sm:w-24"
               src={playlist.imageUrl}
             />
           ) : (
-            <div className="border-border bg-card text-muted-foreground flex h-20 w-20 shrink-0 items-center justify-center rounded-xl border shadow-lg sm:h-24 sm:w-24">
-              <Disc3 className="h-9 w-9" />
+            <div className="border-border bg-card text-muted-foreground flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border shadow-lg sm:h-24 sm:w-24">
+              <Disc3 className="h-7 w-7 sm:h-9 sm:w-9" />
             </div>
           )}
 
-          <div className="min-w-0 space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="min-w-0 flex-1 space-y-2">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <Badge className="font-mono tabular-nums" variant="outline">
                 {playlist.settings.targetTotalTracks} tracks target
               </Badge>
@@ -95,7 +95,7 @@ export function PlaylistHeader({ playlist }: PlaylistHeaderProps) {
               </span>
             </div>
 
-            <h1 className="text-foreground truncate text-2xl font-bold tracking-tight sm:text-3xl">
+            <h1 className="text-foreground line-clamp-2 text-xl font-bold tracking-tight break-words sm:text-3xl">
               {title}
             </h1>
 
@@ -105,9 +105,9 @@ export function PlaylistHeader({ playlist }: PlaylistHeaderProps) {
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto">
           {spotifyUrl && (
-            <Button asChild size="sm" variant="outline">
+            <Button asChild className="flex-1 sm:flex-none" size="sm" variant="outline">
               <a href={spotifyUrl} rel="noopener noreferrer" target="_blank">
                 <ExternalLink className="h-3.5 w-3.5" />
                 Open in Spotify

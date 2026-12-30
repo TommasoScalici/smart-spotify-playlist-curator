@@ -54,6 +54,12 @@ vi.mock('@/features/console/hooks/use-playlists', () => ({
 
 vi.mock('@/features/history/hooks/use-runs', () => ({
   useDeleteRunMutation: () => ({ isPending: false, mutateAsync: vi.fn() }),
+  useGlobalRuns: () => ({
+    activeRuns: [],
+    error: null,
+    isLoading: false,
+    runs: []
+  }),
   usePlaylistRuns: () => ({
     activeRun: null,
     error: null,
@@ -109,9 +115,10 @@ describe('AppShell & PlaylistWorkspacePage', () => {
     renderShell('/playlist/spotify_playlist_37i9dQZF1DXcBWIGoYBM5M');
 
     expect(screen.getAllByText('Instrumental Prog & Math').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByRole('tab', { name: /Overview & Health/i })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: /Curation Studio/i })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: /History & Diff/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Dashboard/i })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /Overview/i })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /Studio/i })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /History/i })).toBeInTheDocument();
   });
 
   it('opens the Command Palette with Cmd+K / Ctrl+K', () => {

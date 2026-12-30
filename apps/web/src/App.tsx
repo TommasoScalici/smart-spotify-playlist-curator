@@ -7,8 +7,8 @@ import { LoginPage } from '@/features/auth/LoginPage';
 import { SpotifyCallbackPage } from '@/features/auth/SpotifyCallbackPage';
 import { useAuth } from '@/features/auth/use-auth';
 import { AppShell } from '@/features/console/AppShell';
-import { EmptyWorkspacePage } from '@/features/console/EmptyWorkspacePage';
 import { PlaylistWorkspacePage } from '@/features/console/PlaylistWorkspacePage';
+import { DashboardPage } from '@/features/dashboard/DashboardPage';
 
 export default function App() {
   return (
@@ -31,7 +31,7 @@ export default function App() {
           }
           path="/"
         >
-          <Route element={<EmptyWorkspacePage />} index />
+          <Route element={<DashboardPage />} index />
           <Route element={<PlaylistWorkspacePage />} path="playlist/:playlistDocId" />
         </Route>
         <Route element={<Navigate replace to="/" />} path="*" />

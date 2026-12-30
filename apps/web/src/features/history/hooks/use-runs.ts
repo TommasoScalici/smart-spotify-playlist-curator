@@ -32,6 +32,65 @@ export function useDeleteRunMutation() {
   });
 }
 
+export function useGlobalRuns() {
+  const { user } = useAuth();
+  const uid = user?.uid ?? null;
+  const targetKey = uid ? `${uid}:global` : null;
+
+  const [state, setState] = React.useState<RunsSubscriptionState>({
+    error: null,
+    loadedKey: null,
+    runs: []
+  });
+
+  React.useEffect(() => {
+    if (!uid || !targetKey) {
+      return undefined;
+    }
+
+    const unsubscribe = subscribeRuns(
+      uid,
+      null,
+      (runs) => {
+        setState({
+          error: null,
+          loadedKey: targetKey,
+          runs
+        });
+      },
+      (error) => {
+        setState({
+          error,
+          loadedKey: targetKey,
+          runs: []
+        });
+      }
+    );
+
+    return () => unsubscribe();
+  }, [targetKey, uid]);
+
+  if (!targetKey) {
+    return {
+      activeRuns: [] as ActivityRun[],
+      error: null as Error | null,
+      isLoading: false,
+      runs: [] as ActivityRun[]
+    };
+  }
+
+  const isLoaded = state.loadedKey === targetKey;
+  const runs = isLoaded ? state.runs : [];
+  const activeRuns = runs.filter((run) => run.state === 'running');
+
+  return {
+    activeRuns,
+    error: isLoaded ? state.error : null,
+    isLoading: !isLoaded,
+    runs
+  };
+}
+
 export function usePlaylistRuns(playlistUri: string) {
   const { user } = useAuth();
   const uid = user?.uid ?? null;

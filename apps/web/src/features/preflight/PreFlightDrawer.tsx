@@ -133,8 +133,8 @@ function PreFlightContent({
   const { breakdown } = estimate;
 
   return (
-    <div className="flex h-full flex-col overflow-hidden">
-      <SheetHeader className="border-border border-b px-6 py-5 pr-12">
+    <div className="flex h-full min-w-0 flex-col overflow-hidden">
+      <SheetHeader className="border-border border-b px-4 py-4 pr-11 sm:px-6 sm:py-5 sm:pr-12">
         <div className="flex flex-wrap items-center gap-2">
           <SheetTitle>Pre-Flight Diff Preview</SheetTitle>
           <Badge className="font-mono" variant="secondary">
@@ -147,7 +147,7 @@ function PreFlightContent({
       </SheetHeader>
 
       {/* Live Stats & Breakdown Strip */}
-      <div className="border-border bg-surface/60 space-y-3 border-b px-6 py-3.5">
+      <div className="border-border bg-surface/60 space-y-3 border-b px-4 py-3.5 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs tabular-nums">
           <span className="text-foreground">
             Tracks:{' '}
@@ -181,7 +181,7 @@ function PreFlightContent({
       </div>
 
       {/* Scrollable Body */}
-      <ScrollArea className="flex-1 px-6 py-4">
+      <ScrollArea className="flex-1 px-4 py-4 sm:px-6">
         <div className="space-y-6 pb-4">
           {(estimate.warnings.length > 0 || estimate.hasEpisodes || estimate.hasLocalTracks) && (
             <div className="border-warning/40 bg-warning/10 text-foreground space-y-1.5 rounded-lg border p-3.5 text-xs">
@@ -395,7 +395,7 @@ function PreFlightContent({
       </ScrollArea>
 
       {/* Sticky Footer */}
-      <div className="border-border bg-surface flex flex-col gap-3 border-t px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="border-border bg-surface flex flex-col gap-3 border-t px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <p className="text-muted-foreground font-mono text-xs tabular-nums">
           {excludedAiTrackUris.length} excluded · {bannedAiTrackUris.length} banned
         </p>

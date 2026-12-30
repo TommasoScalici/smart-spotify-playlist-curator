@@ -103,23 +103,26 @@ export function PlaylistWorkspacePage() {
   }
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="flex min-w-0 flex-1 flex-col">
       <PlaylistHeader playlist={playlist} />
 
-      <div className="mx-auto w-full max-w-6xl flex-1 px-6 py-6">
+      <div className="mx-auto w-full max-w-6xl min-w-0 flex-1 px-4 py-5 sm:px-6 sm:py-6">
         <Tabs onValueChange={handleTabChange} value={activeTab}>
-          <TabsList>
-            <TabsTrigger value="overview">
-              <Activity className="h-4 w-4" />
-              Overview &amp; Health
+          <TabsList className="grid w-full grid-cols-3 sm:inline-flex sm:w-auto">
+            <TabsTrigger className="px-2 text-xs sm:px-3 sm:text-sm" value="overview">
+              <Activity className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+              <span className="sm:hidden">Overview</span>
+              <span className="hidden sm:inline">Overview &amp; Health</span>
             </TabsTrigger>
-            <TabsTrigger value="studio">
-              <SlidersHorizontal className="h-4 w-4" />
-              Curation Studio
+            <TabsTrigger className="px-2 text-xs sm:px-3 sm:text-sm" value="studio">
+              <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+              <span className="sm:hidden">Studio</span>
+              <span className="hidden sm:inline">Curation Studio</span>
             </TabsTrigger>
-            <TabsTrigger value="history">
-              <History className="h-4 w-4" />
-              History &amp; Diff
+            <TabsTrigger className="px-2 text-xs sm:px-3 sm:text-sm" value="history">
+              <History className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+              <span className="sm:hidden">History</span>
+              <span className="hidden sm:inline">History &amp; Diff</span>
             </TabsTrigger>
           </TabsList>
 
