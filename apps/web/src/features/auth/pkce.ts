@@ -21,10 +21,10 @@ export async function buildSpotifyAuthorizeUrl(
 
   const codeVerifier = generateCodeVerifier(64);
   const codeChallenge = await generateCodeChallenge(codeVerifier);
-  const state = generateOAuthState();
+  const csrfNonce = generateCsrfNonce();
 
   sessionStorage.setItem(PKCE_VERIFIER_KEY, codeVerifier);
-  sessionStorage.setItem(PKCE_STATE_KEY, state);
+  sessionStorage.setItem(PKCE_STATE_KEY, csrfNonce);
 
   const params = new URLSearchParams({
     client_id: clientId,
@@ -33,7 +33,7 @@ export async function buildSpotifyAuthorizeUrl(
     redirect_uri: getSpotifyRedirectUri(),
     response_type: 'code',
     scope: SPOTIFY_SCOPES.join(' '),
-    state
+    state: csrfNonce
   });
 
   return `https://accounts.spotify.com/authorize?${params.toString()}`;
@@ -77,7 +77,7 @@ export function generateCodeVerifier(length = 64): string {
   return verifier;
 }
 
-export function generateOAuthState(): string {
+export function generateCsrfNonce(): string {
   const bytes = new Uint8Array(32);
   crypto.getRandomValues(bytes);
   return toBase64Url(bytes);
