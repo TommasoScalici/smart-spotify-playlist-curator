@@ -24,4 +24,11 @@ if (isLocalDevelopment) {
 setGlobalOptions({ maxInstances: 10, region: 'us-central1' });
 
 export { authenticateWithSpotify } from './auth/authenticate-with-spotify.js';
+export {
+  applyCuration,
+  getPlaylistOverview,
+  quickCleanup,
+  simulateCuration,
+  suggestReferenceArtists
+} from './rpc/curation-rpc.js';
 export { getTrackDetails, getUserPlaylists, searchSpotify } from './rpc/spotify-rpc.js';
