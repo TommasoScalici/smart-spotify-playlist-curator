@@ -9,99 +9,29 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
-  # 1. Build Shared Library (Foundation)
-  build-shared:
+  quality:
+    name: Type-Check & Lint
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: 'npm'
           cache-dependency-path: package-lock.json
       - run: npm ci
-      - run: npm run build --workspace=shared
-      - uses: actions/upload-artifact@v4
-        with:
-          name: shared-dist
-          path: shared/dist
+      - run: npm run type-check
+      - run: npm run lint
 
-  # 2. Fast Fail - Code Quality (Linting & Types)
-  test-code-quality:
+  build-and-test:
+    name: Build Bundles & Run Tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: 'npm'
-          cache-dependency-path: package-lock.json
-      - run: npm ci
-      - run: npm run build --workspace=shared
-      - run: npm run type-check # Root check
-      - run: npm run lint # Root lint (runs all workspaces)
-
-  # 3. Functions CI (Build & Test)
-  functions-ci:
-    needs: build-shared
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: 'npm'
-          cache-dependency-path: package-lock.json
-      - run: npm ci
-      - uses: actions/download-artifact@v4
-        with:
-          name: shared-dist
-          path: shared/dist
-      - run: npm run build --workspace=functions
-      - run: npm test --workspace=functions
-
-  # 4. Web App CI (Build & Test)
-  webapp-ci:
-    needs: build-shared
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: 'npm'
-          cache-dependency-path: package-lock.json
-      - run: npm ci
-      - uses: actions/download-artifact@v4
-        with:
-          name: shared-dist
-          path: shared/dist
-      - run: npm run build --workspace=web-app
-      - run: npm test --workspace=web-app
-
-  # 5. Semantic Release
-  release:
-    needs: [test-code-quality, functions-ci, webapp-ci]
-    runs-on: ubuntu-latest
-    if: github.repository == 'TommasoScalici/smart-spotify-playlist-curator' && github.event_name == 'push' && github.ref == 'refs/heads/main'
-    permissions:
-      contents: write
-      issues: write
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -109,7 +39,6 @@ jobs:
           cache-dependency-path: package-lock.json
       - run: npm ci
       - run: npm run build
-      - name: Semantic Release
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx semantic-release
+      - name: Verify production artifacts
+        run: test -f apps/functions/dist/index.mjs && test -f apps/web/dist/index.html
+      - run: npm test

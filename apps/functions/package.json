@@ -1,0 +1,26 @@
+{
+  "name": "@smart-spotify-curator/functions",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "type-check": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@google/genai": "^3.8.0",
+    "@smart-spotify-curator/shared": "*",
+    "firebase-admin": "^14.4.0",
+    "firebase-functions": "^7.4.0",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^4.1.11",
+    "esbuild": "^0.28.2"
+  }
+}

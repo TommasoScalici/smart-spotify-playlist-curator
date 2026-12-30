@@ -2,16 +2,13 @@
   "files": [],
   "references": [
     {
-      "path": "./shared"
+      "path": "./packages/shared"
     },
     {
-      "path": "./functions"
+      "path": "./apps/functions"
     },
     {
-      "path": "./web-app"
-    },
-    {
-      "path": "./scripts"
+      "path": "./apps/web"
     }
   ]
 }

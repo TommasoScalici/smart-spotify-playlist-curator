@@ -2,31 +2,240 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // User Profile & Subcollections
+
+    // ===============================================================
+    // Assumed Data Model (v2 Personal Sonic Console)
+    // ===============================================================
+    //
+    // Collection: users/{userId}
+    // Document ID: spotify_<spotifyId> (matches ^spotify_[A-Za-z0-9._-]+$)
+    // Access: Read by authorized owner; write denied (server-managed via Admin SDK).
+    //
+    // Subcollection: users/{userId}/secrets/{secretId}
+    // Access: 100% server-only (read & write denied).
+    //
+    // Subcollection: users/{userId}/playlists/{playlistId}
+    // Document ID: spotify_playlist_<id>
+    // Fields:
+    //   - id: string (required, immutable, matches ^spotify:playlist:[A-Za-z0-9]+$)
+    //   - name: string (required, 1..200 chars)
+    //   - imageUrl: string | null (optional, <= 2048 chars if non-null)
+    //   - settings: map (required)
+    //   - curationRules: map (required)
+    //   - aiGeneration: map (required)
+    //   - mandatoryTracks: list (required, <= 100 items)
+    //   - createdAt: string | timestamp | null (optional, <= 64 chars if string, immutable once set)
+    //   - updatedAt: string | timestamp | null (optional, <= 64 chars if string)
+    //   - lastCuratedAt: string | null (optional, server-managed: null/absent on create, unchanged on update)
+    //   - curationLockTimestamp: string | timestamp | null (optional, server-managed: null/absent on create, unchanged on update)
+    //
+    // Subcollection: users/{userId}/playlists/{playlistId}/blacklist/{trackId}
+    // Document ID: spotify_track_<id>
+    // Fields:
+    //   - uri: string (required, matches ^spotify:track:[A-Za-z0-9]+$)
+    //   - name: string (required, 1..300 chars)
+    //   - artist: string (required, 1..300 chars)
+    //   - imageUrl: string | null (optional, <= 2048 chars if non-null)
+    //   - reason: string (required, must equal 'user_rejected')
+    //   - createdAt: string (required, 1..64 chars)
+    //   - expiresAt: null (required, must be null for client-created entries)
+    // Access: Read, create, delete by authorized owner; update denied.
+    //
+    // Subcollection: users/{userId}/playlists/{playlistId}/meta/{metaId}
+    // Access: 100% server-only (trackAges; read & write denied).
+    //
+    // Subcollection: users/{userId}/curationPlans/{planId}
+    // Access: Read by authorized owner; write denied (server-managed).
+    //
+    // Subcollection: users/{userId}/runs/{runId}
+    // Access: Read & delete by authorized owner; create & update denied (server-managed).
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAllowedUser() {
+      return isAuthenticated() &&
+        'allowed' in request.auth.token &&
+        request.auth.token.allowed == true;
+    }
+
+    function isValidUserId(userId) {
+      return userId.matches('^spotify_[A-Za-z0-9._-]+$');
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAuthorizedOwner(userId) {
+      return isAllowedUser() &&
+        isOwner(userId) &&
+        isValidUserId(userId);
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function isNonEmptyString(value, maxLen) {
+      return value is string && value.size() >= 1 && value.size() <= maxLen;
+    }
+
+    function isOptionalNullableString(data, field, maxLen) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptionalTimestampOrDateString(data, field) {
+      return !(field in data) ||
+        data[field] == null ||
+        data[field] is timestamp ||
+        (data[field] is string && data[field].size() <= 64);
+    }
+
+    function isValidList(listVal, maxSize) {
+      return listVal is list && listVal.size() <= maxSize;
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidPlaylist(data, playlistId) {
+      return hasOnlyAllowedFields(data, [
+          'id',
+          'name',
+          'imageUrl',
+          'settings',
+          'curationRules',
+          'aiGeneration',
+          'mandatoryTracks',
+          'createdAt',
+          'updatedAt',
+          'lastCuratedAt',
+          'curationLockTimestamp'
+        ]) &&
+        hasRequiredFields(data, [
+          'id',
+          'name',
+          'settings',
+          'curationRules',
+          'aiGeneration',
+          'mandatoryTracks'
+        ]) &&
+        data.id is string &&
+        data.id.matches('^spotify:playlist:[A-Za-z0-9]+$') &&
+        playlistId == 'spotify_playlist_' + data.id.split(':')[2] &&
+        isNonEmptyString(data.name, 200) &&
+        isOptionalNullableString(data, 'imageUrl', 2048) &&
+        data.settings is map &&
+        data.curationRules is map &&
+        data.aiGeneration is map &&
+        isValidList(data.mandatoryTracks, 100) &&
+        isOptionalTimestampOrDateString(data, 'createdAt') &&
+        isOptionalTimestampOrDateString(data, 'updatedAt');
+    }
+
+    function isPlaylistServerFieldsUnsetOnCreate(data) {
+      return (!('curationLockTimestamp' in data) || data.curationLockTimestamp == null) &&
+        (!('lastCuratedAt' in data) || data.lastCuratedAt == null);
+    }
+
+    function isPlaylistImmutableAndServerFieldsPreserved(newData, existingData) {
+      return newData.id == existingData.id &&
+        newData.get('curationLockTimestamp', null) == existingData.get('curationLockTimestamp', null) &&
+        newData.get('lastCuratedAt', null) == existingData.get('lastCuratedAt', null) &&
+        (!('createdAt' in existingData) || newData.get('createdAt', null) == existingData.createdAt);
+    }
+
+    function isValidBlacklistEntry(data, trackId) {
+      return hasOnlyAllowedFields(data, [
+          'uri',
+          'name',
+          'artist',
+          'imageUrl',
+          'reason',
+          'createdAt',
+          'expiresAt'
+        ]) &&
+        hasRequiredFields(data, [
+          'uri',
+          'name',
+          'artist',
+          'reason',
+          'createdAt',
+          'expiresAt'
+        ]) &&
+        data.uri is string &&
+        data.uri.matches('^spotify:track:[A-Za-z0-9]+$') &&
+        trackId == 'spotify_track_' + data.uri.split(':')[2] &&
+        isNonEmptyString(data.name, 300) &&
+        isNonEmptyString(data.artist, 300) &&
+        isOptionalNullableString(data, 'imageUrl', 2048) &&
+        data.reason == 'user_rejected' &&
+        data.expiresAt == null &&
+        isNonEmptyString(data.createdAt, 64);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
     match /users/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read: if isAuthorizedOwner(userId);
+      allow write: if false;
+
+      match /secrets/{secretId} {
+        allow read, write: if false;
+      }
 
       match /playlists/{playlistId} {
-        allow read, write: if request.auth != null && request.auth.uid == userId;
+        allow read, delete: if isAuthorizedOwner(userId);
+        allow create: if isAuthorizedOwner(userId) &&
+          isValidPlaylist(request.resource.data, playlistId) &&
+          isPlaylistServerFieldsUnsetOnCreate(request.resource.data);
+        allow update: if isAuthorizedOwner(userId) &&
+          isValidPlaylist(request.resource.data, playlistId) &&
+          isPlaylistImmutableAndServerFieldsPreserved(request.resource.data, resource.data);
+
+        match /blacklist/{trackId} {
+          allow read, delete: if isAuthorizedOwner(userId);
+          allow create: if isAuthorizedOwner(userId) &&
+            isValidBlacklistEntry(request.resource.data, trackId);
+          allow update: if false;
+        }
+
+        match /meta/{metaId} {
+          allow read, write: if false;
+        }
       }
 
       match /curationPlans/{planId} {
-        // Plans are written by Cloud Functions (Admin SDK), clients only read.
-        allow read: if request.auth != null && request.auth.uid == userId;
+        allow read: if isAuthorizedOwner(userId);
         allow write: if false;
       }
-      
-      match /secrets/{secretId} {
-        // SECURITY: Secrets (refresh tokens) are SERVER-ONLY.
-        // Written by Cloud Functions via Admin SDK (bypasses these rules).
-        // Clients can only delete (unlink account).
-        allow read: if false;
-        allow delete: if request.auth != null && request.auth.uid == userId;
-      }
 
-      match /logs/{logId} {
-        allow read, update: if request.auth != null && request.auth.uid == userId;
+      match /runs/{runId} {
+        allow read, delete: if isAuthorizedOwner(userId);
+        allow create, update: if false;
       }
+    }
+
+    // Explicit catch-all deny rule
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
