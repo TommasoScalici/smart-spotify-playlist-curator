@@ -1,5 +1,10 @@
-import { getPlaylistDocId } from '@smart-spotify-curator/shared';
+import {
+  type ApplyCurationRequest,
+  type CurationEstimate,
+  getPlaylistDocId
+} from '@smart-spotify-curator/shared';
 import { Activity, Disc3, History, SlidersHorizontal } from 'lucide-react';
+import * as React from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 
 import { Button } from '@/design/ui/button';
@@ -8,6 +13,15 @@ import { Skeleton } from '@/design/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/design/ui/tabs';
 import { PlaylistHeader } from '@/features/console/PlaylistHeader';
 import { useConsoleShell } from '@/features/console/use-console-shell';
+import { HistoryTab } from '@/features/history/HistoryTab';
+import { usePlaylistRuns } from '@/features/history/hooks/use-runs';
+import {
+  useApplyCurationMutation,
+  useSimulateCurationMutation
+} from '@/features/overview/hooks/use-playlist-overview';
+import { OverviewTab } from '@/features/overview/OverviewTab';
+import { PreFlightDrawer } from '@/features/preflight/PreFlightDrawer';
+import { CurationStudioTab } from '@/features/studio/CurationStudioTab';
 
 type WorkspaceTab = 'history' | 'overview' | 'studio';
 
@@ -18,9 +32,35 @@ export function PlaylistWorkspacePage() {
 
   const activeTab = parseTab(searchParams.get('tab'));
   const playlist = playlists.find((item) => getPlaylistDocId(item.id) === playlistDocId) ?? null;
+  const playlistUri = playlist?.id ?? '';
+
+  const {
+    activeRun,
+    error: runsError,
+    isLoading: isLoadingRuns,
+    runs
+  } = usePlaylistRuns(playlistUri);
+  const simulateMutation = useSimulateCurationMutation(playlistUri);
+  const applyMutation = useApplyCurationMutation(playlistUri);
+
+  const [preFlightEstimate, setPreFlightEstimate] = React.useState<CurationEstimate | null>(null);
+  const [preFlightOpen, setPreFlightOpen] = React.useState(false);
 
   const handleTabChange = (nextTab: string) => {
     setSearchParams({ tab: parseTab(nextTab) }, { replace: true });
+  };
+
+  const handleSimulate = async () => {
+    if (!playlist) return;
+    const estimate = await simulateMutation.mutateAsync();
+    setPreFlightEstimate(estimate);
+    setPreFlightOpen(true);
+  };
+
+  const handleApply = async (payload: ApplyCurationRequest) => {
+    await applyMutation.mutateAsync(payload);
+    setPreFlightOpen(false);
+    setPreFlightEstimate(null);
   };
 
   if (isLoadingPlaylists) {
@@ -84,87 +124,33 @@ export function PlaylistWorkspacePage() {
           </TabsList>
 
           <TabsContent value="overview">
-            <Card>
-              <CardHeader>
-                <CardTitle>Overview &amp; Health</CardTitle>
-                <CardDescription>
-                  Live Spotify diagnostics, expiring-track radar, Quick Cleanup, and Pre-Flight
-                  curation launchpad.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="grid gap-4 sm:grid-cols-3">
-                <div className="border-border bg-surface rounded-lg border p-4">
-                  <p className="text-muted-foreground text-xs">Target Size</p>
-                  <p className="mt-1 font-mono text-2xl font-semibold tabular-nums">
-                    {playlist.settings.targetTotalTracks}
-                  </p>
-                </div>
-                <div className="border-border bg-surface rounded-lg border p-4">
-                  <p className="text-muted-foreground text-xs">Max Track Age</p>
-                  <p className="mt-1 font-mono text-2xl font-semibold tabular-nums">
-                    {playlist.curationRules.maxTrackAgeDays}d
-                  </p>
-                </div>
-                <div className="border-border bg-surface rounded-lg border p-4">
-                  <p className="text-muted-foreground text-xs">VIP Pinned Tracks</p>
-                  <p className="mt-1 font-mono text-2xl font-semibold tabular-nums">
-                    {playlist.mandatoryTracks.length}
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
+            <OverviewTab
+              activeRun={activeRun}
+              isSimulating={simulateMutation.isPending}
+              onOpenStudio={() => handleTabChange('studio')}
+              onSimulate={() => void handleSimulate()}
+              playlist={playlist}
+            />
           </TabsContent>
 
           <TabsContent value="studio">
-            <Card>
-              <CardHeader>
-                <CardTitle>Curation Studio</CardTitle>
-                <CardDescription>
-                  Vibe prompt, Gemini model selection, reorder strategy, reference artists, VIP
-                  pins, and blacklist controls.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="grid gap-4 sm:grid-cols-3">
-                <div className="border-border bg-surface rounded-lg border p-4">
-                  <p className="text-muted-foreground text-xs">Reorder Engine</p>
-                  <p className="mt-1 font-mono text-sm font-semibold">
-                    {playlist.curationRules.reorderMode}
-                  </p>
-                </div>
-                <div className="border-border bg-surface rounded-lg border p-4">
-                  <p className="text-muted-foreground text-xs">AI Model</p>
-                  <p className="mt-1 font-mono text-sm font-semibold">
-                    {playlist.aiGeneration.model}
-                  </p>
-                </div>
-                <div className="border-border bg-surface rounded-lg border p-4">
-                  <p className="text-muted-foreground text-xs">Reference Artists</p>
-                  <p className="mt-1 font-mono text-sm font-semibold tabular-nums">
-                    {playlist.settings.referenceArtists.length} configured
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
+            <CurationStudioTab key={playlist.id} playlist={playlist} />
           </TabsContent>
 
           <TabsContent value="history">
-            <Card>
-              <CardHeader>
-                <CardTitle>History &amp; Diff</CardTitle>
-                <CardDescription>
-                  Real-time curation progress, per-track diff logs, and AI selection reasoning.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground text-sm">
-                  Run history and interactive diff inspection will appear here after your first
-                  curation or Quick Cleanup.
-                </p>
-              </CardContent>
-            </Card>
+            <HistoryTab error={runsError} isLoading={isLoadingRuns} runs={runs} />
           </TabsContent>
         </Tabs>
       </div>
+
+      <PreFlightDrawer
+        estimate={preFlightEstimate}
+        isApplying={applyMutation.isPending}
+        onApply={handleApply}
+        onOpenChange={setPreFlightOpen}
+        open={preFlightOpen}
+        playlistName={playlist.name}
+      />
     </div>
   );
 }

@@ -52,6 +52,39 @@ vi.mock('@/features/console/hooks/use-playlists', () => ({
   })
 }));
 
+vi.mock('@/features/history/hooks/use-runs', () => ({
+  useDeleteRunMutation: () => ({ isPending: false, mutateAsync: vi.fn() }),
+  usePlaylistRuns: () => ({
+    activeRun: null,
+    error: null,
+    isLoading: false,
+    runs: []
+  })
+}));
+
+vi.mock('@/features/overview/hooks/use-playlist-overview', () => ({
+  useApplyCurationMutation: () => ({ isPending: false, mutateAsync: vi.fn() }),
+  usePlaylistOverview: () => ({
+    data: undefined,
+    error: null,
+    isError: false,
+    isFetching: false,
+    isLoading: false,
+    refetch: vi.fn()
+  }),
+  useQuickCleanupMutation: () => ({ isPending: false, mutateAsync: vi.fn() }),
+  useSimulateCurationMutation: () => ({ isPending: false, mutateAsync: vi.fn() })
+}));
+
+vi.mock('@/features/studio/hooks/use-studio', () => ({
+  useAddBlacklistMutation: () => ({ isPending: false, mutateAsync: vi.fn() }),
+  useBlacklist: () => ({ entries: [], error: null, isLoading: false }),
+  useRemoveBlacklistMutation: () => ({ isPending: false, mutateAsync: vi.fn() }),
+  useSpotifySearch: () => ({ data: { results: [] }, isError: false, isLoading: false }),
+  useSuggestArtistsMutation: () => ({ isPending: false, mutateAsync: vi.fn() }),
+  useUpdatePlaylistMutation: () => ({ isPending: false, mutateAsync: vi.fn() })
+}));
+
 function renderShell(initialEntry: string) {
   const queryClient = new QueryClient();
   return render(
