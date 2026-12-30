@@ -84,7 +84,12 @@ export function generateOAuthState(): string {
 }
 
 export function getSpotifyRedirectUri(): string {
-  return import.meta.env.VITE_SPOTIFY_REDIRECT_URI || `${window.location.origin}/callback`;
+  const { hostname, origin } = window.location;
+  const isLocalHost = hostname === '127.0.0.1' || hostname === 'localhost';
+  if (isLocalHost && import.meta.env.VITE_SPOTIFY_REDIRECT_URI) {
+    return import.meta.env.VITE_SPOTIFY_REDIRECT_URI;
+  }
+  return `${origin}/callback`;
 }
 
 function toBase64Url(bytes: Uint8Array): string {

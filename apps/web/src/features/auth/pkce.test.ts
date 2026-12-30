@@ -1,10 +1,11 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   buildSpotifyAuthorizeUrl,
   consumePkceSession,
   generateCodeChallenge,
-  generateCodeVerifier
+  generateCodeVerifier,
+  getSpotifyRedirectUri
 } from '@/features/auth/pkce';
 
 describe('Spotify PKCE helpers', () => {
@@ -49,5 +50,26 @@ describe('Spotify PKCE helpers', () => {
     expect(() => consumePkceSession('tampered-state')).toThrow(/CSRF check failed/i);
     expect(sessionStorage.getItem('sonic_pkce_state')).toBeNull();
     expect(sessionStorage.getItem('sonic_pkce_verifier')).toBeNull();
+  });
+
+  it('uses window.location.origin/callback on non-local hosts even if VITE_SPOTIFY_REDIRECT_URI is set', () => {
+    vi.stubEnv('VITE_SPOTIFY_REDIRECT_URI', 'http://127.0.0.1:8000/callback');
+    const originalLocation = window.location;
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: new URL('https://smart-spotify-playlist-curator.web.app/login')
+    });
+
+    try {
+      expect(getSpotifyRedirectUri()).toBe(
+        'https://smart-spotify-playlist-curator.web.app/callback'
+      );
+    } finally {
+      Object.defineProperty(window, 'location', {
+        configurable: true,
+        value: originalLocation
+      });
+      vi.unstubAllEnvs();
+    }
   });
 });
