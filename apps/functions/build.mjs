@@ -12,6 +12,9 @@ if (existsSync(distDir)) {
 mkdirSync(distDir, { recursive: true });
 
 await esbuild.build({
+  banner: {
+    js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);"
+  },
   bundle: true,
   entryPoints: [join(__dirname, 'src', 'index.ts')],
   external: ['firebase-admin', 'firebase-admin/*', 'firebase-functions', 'firebase-functions/*'],

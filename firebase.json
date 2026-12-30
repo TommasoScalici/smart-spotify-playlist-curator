@@ -10,11 +10,7 @@
       "source": "apps/functions/dist",
       "codebase": "default",
       "disallowLegacyRuntimeConfig": true,
-      "ignore": ["node_modules", ".git", "firebase-debug.*.log", "*.local", ".env"],
-      "predeploy": [
-        "npm run build --workspace=@smart-spotify-curator/shared",
-        "npm run build --workspace=@smart-spotify-curator/functions"
-      ]
+      "ignore": ["node_modules", ".git", "firebase-debug.*.log", "*.local", ".env"]
     }
   ],
   "hosting": {
@@ -25,10 +21,6 @@
         "source": "**",
         "destination": "/index.html"
       }
-    ],
-    "predeploy": [
-      "npm run build --workspace=@smart-spotify-curator/shared",
-      "npm run build --workspace=@smart-spotify-curator/web"
     ]
   }
 }
