@@ -121,4 +121,77 @@ describe('arrangePlaylist', () => {
       }
     }
   });
+
+  it('disperses 3 same-artist VIP tracks across a shared 1..10 range instead of clustering at 1,2,3', () => {
+    const vip1: MandatoryTrack = {
+      artist: 'Lofi Coder',
+      positionRange: { max: 10, min: 1 },
+      uri: 'spotify:track:vip1000000000000000001'
+    };
+    const vip2: MandatoryTrack = {
+      artist: 'Lofi Coder',
+      positionRange: { max: 10, min: 1 },
+      uri: 'spotify:track:vip2000000000000000002'
+    };
+    const vip3: MandatoryTrack = {
+      artist: 'Lofi Coder',
+      positionRange: { max: 10, min: 1 },
+      uri: 'spotify:track:vip3000000000000000003'
+    };
+
+    const survivors = Array.from({ length: 7 }, (_, idx) =>
+      makeDomainTrack(idx + 1, `Other Artist ${idx + 1}`)
+    );
+
+    const result = arrangePlaylist({
+      aiTracks: [],
+      mandatoryTracks: [vip1, vip2, vip3],
+      reorderMode: 'smart_diff',
+      sizeLimitStrategy: 'drop_oldest',
+      survivingTracks: survivors,
+      targetTotalTracks: 10
+    });
+
+    const idx1 = result.indexOf(vip1.uri);
+    const idx2 = result.indexOf(vip2.uri);
+    const idx3 = result.indexOf(vip3.uri);
+    const sorted = [idx1, idx2, idx3].sort((a, b) => a - b);
+
+    expect(sorted[0]).toBeGreaterThanOrEqual(0);
+    expect(sorted[2]).toBeLessThanOrEqual(9);
+    // Must not be adjacent (e.g. 0, 1, 2)
+    expect(sorted[1]! - sorted[0]!).toBeGreaterThan(1);
+    expect(sorted[2]! - sorted[1]!).toBeGreaterThan(1);
+  });
+
+  it('preserves well-placed VIP position in smart_diff and enforces global anti-adjacency around VIPs', () => {
+    const vip: MandatoryTrack = {
+      artist: 'Plini',
+      positionRange: { max: 5, min: 1 },
+      uri: 'spotify:track:vip1000000000000000001'
+    };
+
+    const survivors = [
+      makeDomainTrack(1, 'Intervals'),
+      makeDomainTrack(2, 'Polyphia'),
+      makeDomainTrack(3, 'Chon')
+    ];
+    const aiTracks = [makeAiTrack(1, 'Plini')];
+
+    const result = arrangePlaylist({
+      aiTracks,
+      currentUris: [survivors[0]!.uri, survivors[1]!.uri, vip.uri, survivors[2]!.uri],
+      mandatoryTracks: [vip],
+      reorderMode: 'smart_diff',
+      sizeLimitStrategy: 'drop_oldest',
+      survivingTracks: survivors,
+      targetTotalTracks: 5
+    });
+
+    // VIP stayed at its original index 2 inside [0..4]
+    expect(result[2]).toBe(vip.uri);
+    // AI track ('Plini') must NOT sit adjacent to VIP ('Plini') at index 1 or 3
+    const aiIdx = result.indexOf(aiTracks[0]!.uri);
+    expect(Math.abs(aiIdx - 2)).toBeGreaterThan(1);
+  });
 });

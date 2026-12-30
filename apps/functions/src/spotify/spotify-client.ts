@@ -71,13 +71,13 @@ export class SpotifyClient {
     });
 
     return {
-      description: raw.description ?? undefined,
+      ...(raw.description ? { description: raw.description } : {}),
       followers: raw.followers?.total ?? 0,
       id: raw.id,
-      imageUrl: raw.images?.[0]?.url,
+      ...(raw.images?.[0]?.url ? { imageUrl: raw.images[0].url } : {}),
       name: raw.name,
       owner: raw.owner?.display_name ?? raw.owner?.id ?? 'Unknown',
-      ownerId: raw.owner?.id,
+      ...(raw.owner?.id ? { ownerId: raw.owner.id } : {}),
       totalTracks: raw.items?.total ?? raw.tracks?.total ?? 0,
       uri: raw.uri
     };
@@ -125,7 +125,7 @@ export class SpotifyClient {
         artist: track.artists.map((a) => a.name).join(', ') || 'Unknown',
         durationMs: track.duration_ms,
         explicit: track.explicit,
-        imageUrl: track.album?.images?.[0]?.url,
+        ...(track.album?.images?.[0]?.url ? { imageUrl: track.album.images[0].url } : {}),
         name: track.name,
         popularity: track.popularity,
         type: 'track',
@@ -158,12 +158,13 @@ export class SpotifyClient {
 
       for (const p of page.items) {
         if (!p) continue;
+        const ownerName = p.owner?.display_name ?? p.owner?.id ?? undefined;
         playlists.push({
-          description: p.description ?? undefined,
-          imageUrl: p.images?.[0]?.url,
+          ...(p.description ? { description: p.description } : {}),
+          ...(p.images?.[0]?.url ? { imageUrl: p.images[0].url } : {}),
           name: p.name,
-          owner: p.owner?.display_name ?? p.owner?.id ?? undefined,
-          ownerId: p.owner?.id,
+          ...(ownerName ? { owner: ownerName } : {}),
+          ...(p.owner?.id ? { ownerId: p.owner.id } : {}),
           type: 'playlist',
           uri: p.uri
         });
@@ -261,7 +262,7 @@ export class SpotifyClient {
           artist: track.artists.map((a) => a.name).join(', ') || 'Unknown',
           durationMs: track.duration_ms,
           explicit: track.explicit,
-          imageUrl: track.album?.images?.[0]?.url,
+          ...(track.album?.images?.[0]?.url ? { imageUrl: track.album.images[0].url } : {}),
           name: track.name,
           popularity: track.popularity,
           type: 'track',
@@ -274,7 +275,7 @@ export class SpotifyClient {
       for (const artist of raw.artists.items) {
         if (!artist) continue;
         results.push({
-          imageUrl: artist.images[0]?.url,
+          ...(artist.images[0]?.url ? { imageUrl: artist.images[0].url } : {}),
           name: artist.name,
           popularity: artist.popularity,
           type: 'artist',
@@ -286,12 +287,13 @@ export class SpotifyClient {
     if (raw.playlists) {
       for (const playlist of raw.playlists.items) {
         if (!playlist) continue;
+        const ownerName = playlist.owner?.display_name ?? playlist.owner?.id ?? undefined;
         results.push({
-          description: playlist.description ?? undefined,
-          imageUrl: playlist.images?.[0]?.url,
+          ...(playlist.description ? { description: playlist.description } : {}),
+          ...(playlist.images?.[0]?.url ? { imageUrl: playlist.images[0].url } : {}),
           name: playlist.name,
-          owner: playlist.owner?.display_name ?? playlist.owner?.id ?? undefined,
-          ownerId: playlist.owner?.id,
+          ...(ownerName ? { owner: ownerName } : {}),
+          ...(playlist.owner?.id ? { ownerId: playlist.owner.id } : {}),
           type: 'playlist',
           uri: playlist.uri
         });

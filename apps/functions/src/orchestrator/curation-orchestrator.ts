@@ -140,16 +140,17 @@ export class CurationOrchestrator {
       const keptAiTracks = allAiTracks.filter((t) => !excludedSet.has(t.normalizedUri));
       const survivingTracks = plan.survivingTracks.map(deserializeDomainTrack);
 
+      const currentUris = plan.currentTracks.map((t) => t.uri);
+
       const finalTrackUris = arrangePlaylist({
         aiTracks: keptAiTracks,
+        currentUris,
         mandatoryTracks: plan.config.mandatoryTracks,
         reorderMode: plan.config.curationRules.reorderMode,
         sizeLimitStrategy: plan.config.curationRules.sizeLimitStrategy,
         survivingTracks,
         targetTotalTracks: plan.config.settings.targetTotalTracks
       });
-
-      const currentUris = plan.currentTracks.map((t) => t.uri);
       const estimatedSpotifyWrites = await this.executeSpotifyUpdate(
         uid,
         plan.config,
@@ -258,16 +259,17 @@ export class CurationOrchestrator {
       await this.runRepo.updateProgress(uid, runId, 45, 'Cleaning tracks...');
       const cleaned = cleanTracks({ config, currentTracks, now, trackAges });
 
+      const currentUris = currentTracks.map((t) => t.uri);
+
       const finalTrackUris = arrangePlaylist({
         aiTracks: [],
+        currentUris,
         mandatoryTracks: config.mandatoryTracks,
         reorderMode: config.curationRules.reorderMode,
         sizeLimitStrategy: config.curationRules.sizeLimitStrategy,
         survivingTracks: cleaned.surviving,
         targetTotalTracks: config.settings.targetTotalTracks
       });
-
-      const currentUris = currentTracks.map((t) => t.uri);
       const estimatedSpotifyWrites = await this.executeSpotifyUpdate(
         uid,
         config,
@@ -404,16 +406,17 @@ export class CurationOrchestrator {
       }
     }
 
+    const currentUris = currentTracks.map((t) => t.uri);
+
     const finalTrackUris = arrangePlaylist({
       aiTracks,
+      currentUris,
       mandatoryTracks: config.mandatoryTracks,
       reorderMode: config.curationRules.reorderMode,
       sizeLimitStrategy: config.curationRules.sizeLimitStrategy,
       survivingTracks: cleaned.surviving,
       targetTotalTracks: config.settings.targetTotalTracks
     });
-
-    const currentUris = currentTracks.map((t) => t.uri);
     const estimatedSpotifyWrites =
       config.curationRules.reorderMode === 'full_shuffle'
         ? planAtomicBatchUpdate(finalTrackUris).estimatedSpotifyWrites

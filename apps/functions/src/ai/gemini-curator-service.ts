@@ -120,13 +120,22 @@ export class GeminiCuratorService {
     description?: string;
     excludedArtists?: readonly string[];
     model: AiModel;
+    playlistArtists?: readonly string[];
     playlistName: string;
     vibePrompt?: string;
   }): Promise<string[]> {
-    const { count, description, excludedArtists = [], model, playlistName, vibePrompt } = params;
+    const {
+      count,
+      description,
+      excludedArtists = [],
+      model,
+      playlistArtists = [],
+      playlistName,
+      vibePrompt
+    } = params;
 
     const lines = [
-      `Suggest exactly ${count} real, well-known artists on Spotify that define the sonic profile for the playlist "${playlistName}".`
+      `Suggest exactly ${count} real, active artists on Spotify that define or complement the sonic profile for the playlist "${playlistName}".`
     ];
     if (vibePrompt?.trim()) {
       lines.push(`Curator Vibe Brief: ${vibePrompt.trim()}`);
@@ -135,11 +144,18 @@ export class GeminiCuratorService {
       lines.push(`Playlist Description: ${description.trim()}`);
     }
     if (excludedArtists.length > 0) {
-      lines.push(`Exclude already selected artists: ${JSON.stringify(excludedArtists)}`);
+      lines.push(
+        `Existing Reference Artists (use these as positive sonic anchors — suggest artists in this same style, and do NOT repeat any of these): ${JSON.stringify(excludedArtists)}`
+      );
+    }
+    if (playlistArtists.length > 0) {
+      lines.push(
+        `Current Artists in Playlist (sonic DNA seed — you may suggest both new artists in this style and standout artists from this playlist not already in Existing Reference Artists): ${JSON.stringify(playlistArtists)}`
+      );
     }
 
     const text = await this.executeWithFallback(model, {
-      generation_config: { thinking_level: 'minimal' },
+      generation_config: { thinking_level: 'low' },
       input: lines.join('\n\n'),
       response_format: [
         {
@@ -150,7 +166,7 @@ export class GeminiCuratorService {
       ],
       store: false,
       system_instruction:
-        'You are an expert music curator. Suggest only authentic, real artists available on Spotify.'
+        'You are an expert music curator. Suggest only authentic, real artists available on Spotify, using exact artist names.'
     });
 
     const parsed = ArtistSuggestionsResponseSchema.parse(JSON.parse(text));

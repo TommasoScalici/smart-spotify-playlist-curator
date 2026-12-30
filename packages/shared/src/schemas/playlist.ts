@@ -115,7 +115,7 @@ export const BlacklistEntrySchema = z.object({
   artist: z.string().min(1),
   createdAt: z.iso.datetime(),
   expiresAt: z.iso.datetime().nullable(),
-  imageUrl: z.url().optional(),
+  imageUrl: z.preprocess((val) => (val === null ? undefined : val), z.url().optional()),
   name: z.string().min(1),
   reason: BlacklistReasonSchema,
   uri: SpotifyTrackUriSchema

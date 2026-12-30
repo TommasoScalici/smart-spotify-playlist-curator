@@ -12,18 +12,28 @@ export const SpotifyArtistUriSchema = z
   .string()
   .regex(/^spotify:artist:[A-Za-z0-9]+$/, 'Must be a valid Spotify Artist URI');
 
+const OptionalImageUrlSchema = z.preprocess(
+  (val) => (val === null ? undefined : val),
+  z.url().optional()
+);
+
+const OptionalStringSchema = z.preprocess(
+  (val) => (val === null ? undefined : val),
+  z.string().optional()
+);
+
 export const SearchTypeSchema = z.enum(['track', 'playlist', 'artist']);
 export type SearchType = z.infer<typeof SearchTypeSchema>;
 
 export const SearchResultSchema = z.object({
-  artist: z.string().optional(),
-  description: z.string().optional(),
+  artist: OptionalStringSchema,
+  description: OptionalStringSchema,
   durationMs: z.number().int().nonnegative().optional(),
   explicit: z.boolean().optional(),
-  imageUrl: z.url().optional(),
+  imageUrl: OptionalImageUrlSchema,
   name: z.string().min(1),
-  owner: z.string().optional(),
-  ownerId: z.string().optional(),
+  owner: OptionalStringSchema,
+  ownerId: OptionalStringSchema,
   popularity: z.number().int().min(0).max(100).optional(),
   type: SearchTypeSchema,
   uri: z.string().min(1)
@@ -38,7 +48,7 @@ export const TrackItemSchema = z.object({
   artists: z.array(z.string()).default([]),
   durationMs: z.number().int().nonnegative().default(0),
   explicit: z.boolean().default(false),
-  imageUrl: z.url().optional(),
+  imageUrl: OptionalImageUrlSchema,
   isEpisode: z.boolean().default(false),
   isLocal: z.boolean().default(false),
   name: z.string().min(1),
@@ -61,9 +71,9 @@ export const PositionRangeSchema = z
 export type PositionRange = z.infer<typeof PositionRangeSchema>;
 
 export const MandatoryTrackSchema = z.object({
-  artist: z.string().optional(),
-  imageUrl: z.url().optional(),
-  name: z.string().optional(),
+  artist: OptionalStringSchema,
+  imageUrl: OptionalImageUrlSchema,
+  name: OptionalStringSchema,
   note: z.string().max(200).optional(),
   positionRange: PositionRangeSchema.default({ max: 1, min: 1 }),
   uri: SpotifyTrackUriSchema
@@ -87,7 +97,7 @@ export type AdditionReason = z.infer<typeof AdditionReasonSchema>;
 
 export const RemovedTrackDiffSchema = z.object({
   artist: z.string(),
-  imageUrl: z.url().optional(),
+  imageUrl: OptionalImageUrlSchema,
   name: z.string(),
   reason: RemovalReasonSchema,
   uri: z.string()
@@ -98,7 +108,7 @@ export type RemovedTrackDiff = z.infer<typeof RemovedTrackDiffSchema>;
 export const AddedTrackDiffSchema = z.object({
   artist: z.string(),
   decisionConfidence: z.number().min(0).max(1).optional(),
-  imageUrl: z.url().optional(),
+  imageUrl: OptionalImageUrlSchema,
   name: z.string(),
   reason: AdditionReasonSchema,
   reasoning: z.string().optional(),
@@ -109,7 +119,7 @@ export type AddedTrackDiff = z.infer<typeof AddedTrackDiffSchema>;
 
 export const KeptMandatoryTrackSchema = z.object({
   artist: z.string(),
-  imageUrl: z.url().optional(),
+  imageUrl: OptionalImageUrlSchema,
   name: z.string(),
   uri: z.string()
 });

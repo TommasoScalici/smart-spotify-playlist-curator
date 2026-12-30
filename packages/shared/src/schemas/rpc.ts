@@ -84,6 +84,7 @@ export const SuggestReferenceArtistsRequestSchema = z.object({
   description: z.string().max(1000).optional(),
   excludedArtists: z.array(z.string()).default([]),
   model: AiModelSchema.default(DEFAULT_AI_MODEL),
+  playlistId: SpotifyPlaylistUriSchema.optional(),
   playlistName: z.string().min(1).max(200),
   vibePrompt: z.string().max(2000).optional()
 });

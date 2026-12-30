@@ -204,6 +204,7 @@ export function CurationStudioTab({ playlist }: CurationStudioTabProps) {
       description: watched.settings?.spotifyDescription,
       excludedArtists: currentArtists,
       model: watched.aiGeneration?.model ?? DEFAULT_AI_MODEL,
+      playlistId: playlist.id,
       playlistName: watched.name ?? playlist.name,
       vibePrompt: watched.settings?.vibePrompt
     });

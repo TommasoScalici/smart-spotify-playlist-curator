@@ -51,7 +51,8 @@ export function createCallable<TInput = unknown, TOutput = unknown>(
 
     try {
       const output = await handler(parsedInput, { request, uid });
-      return outputSchema ? outputSchema.parse(output) : output;
+      const validated = outputSchema ? outputSchema.parse(output) : output;
+      return stripUndefined(validated);
     } catch (error) {
       if (error instanceof HttpsError) {
         throw error;
@@ -93,4 +94,22 @@ export function createCallable<TInput = unknown, TOutput = unknown>(
     callable: onCall({ cors: true, ...options }, runner),
     runner
   };
+}
+
+function stripUndefined<T>(value: T): T {
+  if (Array.isArray(value)) {
+    return value.map((item) => stripUndefined(item)) as T;
+  }
+
+  if (value !== null && typeof value === 'object') {
+    const cleaned: Record<string, unknown> = {};
+    for (const [key, val] of Object.entries(value)) {
+      if (val !== undefined) {
+        cleaned[key] = stripUndefined(val);
+      }
+    }
+    return cleaned as T;
+  }
+
+  return value;
 }

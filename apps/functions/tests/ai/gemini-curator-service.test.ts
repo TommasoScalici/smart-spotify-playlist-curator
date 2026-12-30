@@ -50,10 +50,16 @@ describe('GeminiCuratorService', () => {
     const service = new GeminiCuratorService({ create: createMock });
     const artists = await service.suggestReferenceArtists({
       count: 2,
+      excludedArtists: ['Nujabes'],
       model: 'gemini-helium',
-      playlistName: 'Instrumental Prog'
+      playlistArtists: ['Jinsang', 'Kupla'],
+      playlistName: 'Lofi Coding'
     });
 
     expect(artists).toEqual(['Plini', 'Animals As Leaders']);
+    const callInput = String(createMock.mock.calls[0]?.[0]?.input ?? '');
+    expect(callInput).toContain('Nujabes');
+    expect(callInput).toContain('Jinsang');
+    expect(callInput).toContain('Kupla');
   });
 });

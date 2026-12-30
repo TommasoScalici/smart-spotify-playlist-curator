@@ -7,6 +7,7 @@ import {
   CurationDiffSchema,
   DEFAULT_AI_MODEL,
   PlaylistConfigSchema,
+  SearchResultSchema,
   SearchSpotifyRequestSchema
 } from '../src/index.js';
 
@@ -170,6 +171,25 @@ describe('Shared Zod v4 Schemas', () => {
         uri: 'spotify:track:4uLU6hMCjMI75M1A2tKUQC'
       });
       expect(entry.expiresAt).toBeNull();
+    });
+  });
+
+  describe('SearchResultSchema', () => {
+    it('coerces null imageUrl and optional strings from callable JSON serialization to undefined', () => {
+      const result = SearchResultSchema.parse({
+        artist: null,
+        description: null,
+        imageUrl: null,
+        name: 'Indie Lofi Artist',
+        owner: null,
+        ownerId: null,
+        type: 'artist',
+        uri: 'spotify:artist:1234567890abcdef'
+      });
+
+      expect(result.imageUrl).toBeUndefined();
+      expect(result.artist).toBeUndefined();
+      expect(result.description).toBeUndefined();
     });
   });
 });
